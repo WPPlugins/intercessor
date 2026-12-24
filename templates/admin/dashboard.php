@@ -13,6 +13,13 @@ defined('ABSPATH') || exit;
 
 use Intercessor\Database\Query\Prayer_Request_Query;
 use Intercessor\Database\Query\Requester_Query;
+use Intercessor\Admin\Setup_Wizard;
+
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen routing; nothing is changed.
+if ( isset( $_GET['setup'] ) && Setup_Wizard::can_run() ) {
+    Setup_Wizard::render_screen();
+    return;
+}
 
 $prQuery  = new Prayer_Request_Query();
 $rqQuery  = new Requester_Query();
@@ -60,5 +67,8 @@ $totalRQ  = $rqQuery->count_items( [] );
         <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=intercessor-settings' ) ); ?>">
             <?php esc_html_e( 'Settings', 'intercessor' ); ?>
         </a>
+        <?php if ( Setup_Wizard::can_run() ) : ?>
+            <a class="button" href="<?php echo esc_url( Setup_Wizard::url() ); ?>"><?php esc_html_e( 'Ministry setup', 'intercessor' ); ?></a>
+        <?php endif; ?>
     </p>
 </div>
